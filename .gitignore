@@ -26,5 +26,5 @@ dist-ssr
 
 # Windows "Mark of the Web" (Zone.Identifier)
 *:Zone.Identifier
-**:Zone.Identifier
+**/*:Zone.Identifier
 Zone.Identifier
