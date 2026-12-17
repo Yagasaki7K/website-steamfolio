@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import SteamDetails from "./steamDetails";
 import { getLevelByGPQ } from "./utils/getLevelByGPQ";
 import axios from "axios";
+import { toast } from "sonner";
 
 interface Article {
     title: string;
@@ -71,6 +72,9 @@ const fetchData = async (
     setLoading: (loading: boolean) => void,
 ) => {
     setLoading(true);
+    const slowToast = setTimeout(() => {
+        toast.loading("GitHub is taking a while to respond...", { id: "github-slow" });
+    }, 4000);
     // Only send the Authorization header when a token is configured:
     // an empty/invalid Bearer token makes the GitHub API return 401.
     const headers = github_api_key ? { Authorization: `Bearer ${github_api_key}` } : {};
@@ -137,6 +141,10 @@ const fetchData = async (
         });
     } catch (error) {
         console.error("Error fetching data:", error);
+        toast.error("Could not load GitHub data. Showing the static profile instead.", { id: "github-error" });
+    } finally {
+        clearTimeout(slowToast);
+        toast.dismiss("github-slow");
     }
     setLoading(false);
 };
@@ -188,6 +196,7 @@ function App() {
                 setArticles(fetchedArticles.slice(0, 5));
             } catch (error) {
                 console.error("Erro ao processar o arquivo XML:", error);
+                toast.error("Could not load the latest articles. Showing the static list instead.", { id: "rss-error" });
             }
         };
 
@@ -308,14 +317,26 @@ function App() {
                         <h3>Technologies</h3>
                         <div className="groupDetails">
                             <div className="badges">
-                                <img src="/js.png" alt="BadgeIcon" title="Javascript Developer" />
-                                <img src="/ts.png" alt="BadgeIcon" title="Typescript Developer" />
-                                <img src="/nodejs.png" alt="BadgeIcon" title="NodeJS Developer" />
-                                <img src="/bun.png" alt="BadgeIcon" title="Bun Developer" />
-                                <img src="/nestjs.png" alt="BadgeIcon" title="NestJS Experience" />
-                                <img src="/firebase.png" alt="BadgeIcon" title="Firebase Experience" />
+                                <img src="/js.png" alt="Javascript" title="Javascript" />
+                                <img src="/ts.png" alt="Typescript" title="Typescript" />
+                                <img src="https://yagasaki.vercel.app/stack/python.svg" alt="Python" title="Python" />
+                                <img src="/reactjs.png" alt="React" title="React" />
+                                <img src="https://yagasaki.vercel.app/stack/next-light.png" alt="Next.js" title="Next.js" />
+                                <img src="https://yagasaki.vercel.app/stack/vite.png" alt="Vite" title="Vite" />
+                                <img src="/nodejs.png" alt="NodeJS" title="NodeJS" />
+                                <img src="/bun.png" alt="Bun" title="Bun" />
+                                <img src="/nestjs.png" alt="NestJS" title="NestJS" />
+                                <img src="https://yagasaki.vercel.app/stack/express.png" alt="Express" title="Express" />
+                                <img src="https://yagasaki.vercel.app/stack/go.png" alt="Go" title="Go" />
+                                <img src="https://yagasaki.vercel.app/stack/supabase.webp" alt="Supabase" title="Supabase" />
+                                <img src="/firebase.png" alt="Firebase" title="Firebase" />
+                                <img src="https://yagasaki.vercel.app/stack/mysql.svg" alt="MySQL" title="MySQL" />
+                                <img src="https://yagasaki.vercel.app/stack/mongodb.svg" alt="MongoDB" title="MongoDB" />
+                                <img src="https://yagasaki.vercel.app/stack/stripe.webp" alt="Stripe" title="Stripe" />
+                                <img src="https://yagasaki.vercel.app/stack/whatsapp.webp" alt="WhatsApp API" title="WhatsApp API" />
+                                <img src="https://yagasaki.vercel.app/stack/swagger.png" alt="Swagger" title="Swagger" />
                                 <button title="See more on Github" onClick={() => (window.location.href = githubLink)}>
-                                    +15
+                                    +5
                                 </button>
                             </div>
                         </div>
