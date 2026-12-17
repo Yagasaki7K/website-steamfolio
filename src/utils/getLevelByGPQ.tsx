@@ -1,5 +1,3 @@
-import { toast } from "sonner";
-
 export function getLevelByGPQ(githubProjectQuantity: number | undefined) {
 	function getLevel(level: number) {
 		return (
@@ -12,7 +10,7 @@ export function getLevelByGPQ(githubProjectQuantity: number | undefined) {
 	let badgeImage = null;
 
 	if (!githubProjectQuantity) {
-		return toast.error("GitHub not found");
+		return null;
 	}
 
 	if (githubProjectQuantity > 1) {
@@ -48,6 +46,17 @@ export function getLevelByGPQ(githubProjectQuantity: number | undefined) {
 		);
 	}
 
+	if (githubProjectQuantity > 25) {
+		badgeImage = (
+			<img
+				src={getLevel(25)}
+				alt="Badges"
+				className="level"
+				title={githubProjectQuantity + " contributions in this account"}
+			/>
+		);
+	}
+
 	if (githubProjectQuantity > 50) {
 		badgeImage = (
 			<img
@@ -63,6 +72,17 @@ export function getLevelByGPQ(githubProjectQuantity: number | undefined) {
 		badgeImage = (
 			<img
 				src={getLevel(100)}
+				alt="Badges"
+				className="level"
+				title={githubProjectQuantity + " contributions in this account"}
+			/>
+		);
+	}
+
+	if (githubProjectQuantity > 250) {
+		badgeImage = (
+			<img
+				src={getLevel(250)}
 				alt="Badges"
 				className="level"
 				title={githubProjectQuantity + " contributions in this account"}
