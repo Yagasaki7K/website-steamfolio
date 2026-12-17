@@ -180,7 +180,9 @@ const SteamDetails = styled.div`
 
                     .leftContent {
                         img {
-                            width: 3rem;
+                            width: 3.5rem;
+                            height: 3.5rem;
+                            object-fit: cover;
                         }
                     }
 
@@ -319,13 +321,13 @@ const SteamDetails = styled.div`
                         background: var(--transparent-hard);
                         border-radius: 7px;
                         display: grid;
-                        grid-template-columns: repeat(auto-fill, 4rem);
+                        grid-template-columns: repeat(auto-fill, 3.5rem);
                         gap: 0.75rem;
                         justify-content: space-between;
 
                         img {
-                            width: 4rem;
-                            height: 4rem;
+                            width: 3.5rem;
+                            height: 3.5rem;
                             margin: 0;
                             border: 1px solid var(--gray);
                             transition: 1s;
@@ -338,8 +340,8 @@ const SteamDetails = styled.div`
                         }
 
                         button {
-                            width: 4rem;
-                            height: 4rem;
+                            width: 3.5rem;
+                            height: 3.5rem;
                             display: flex;
                             justify-content: center;
                             align-items: center;
