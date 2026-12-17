@@ -3,39 +3,28 @@
 </p>
 
 <p align="center">
-
    <a href="https://www.linkedin.com/in/andersonmarlon/">
       <img alt="AndersonMarlon" src="https://img.shields.io/badge/-AndersonMarlon-1fb5f1?style=flat&logo=Linkedin&logoColor=white" />
    </a>
   <img alt="Repository size" src="https://img.shields.io/github/repo-size/Yagasaki7K/website-steamfolio?color=1fb5f1">
-
-  <a href="https://github.com/Yagasaki7K/website-steamfolio/commits/master">
+  <a href="https://github.com/Yagasaki7K/website-steamfolio/commits/main">
     <img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/Yagasaki7K/website-steamfolio?color=1fb5f1">
   </a>
   <img alt="License" src="https://img.shields.io/badge/license-MIT-1fb5f1">
   <img alt="GitHub Pull Requests" src="https://img.shields.io/github/issues-pr/Yagasaki7K/website-steamfolio?color=1fb5f1" />
   <a href="https://twitter.com/yagasaki7k">
-    <img src="https://img.shields.io/twitter/follow/medusajs.svg?label=Contact%20me%20at%20@Yagasaki7K" alt="Contact me at @Yagasaki7K" />
+    <img alt="Contact me at @Yagasaki7K" src="https://img.shields.io/badge/-@Yagasaki7K-1fb5f1?style=flat&logo=X&logoColor=white" />
   </a>
 </p>
 
 <div align="center">
-  <sub>Steamfolio. Built with 💙 by
+  <sub>Steamfolio. Built by
     <a href="https://github.com/Yagasaki7K">Anderson "Yagasaki" Marlon</a> and
     <a href="https://github.com/Yagasaki7K/website-steamfolio/graphs/contributors">
       contributors
     </a>
   </sub>
 </div>
-
-## Language navigation
-
-- [English](#english)
-- [Português do Brasil](#portugues-do-brasil)
-
----
-
-# English
 
 ## Table of contents
 
@@ -49,12 +38,13 @@
 - [Getting started](#getting-started)
 - [Available scripts](#available-scripts)
 - [Customization guide](#customization-guide)
+- [Dependency updates](#dependency-updates)
 - [Contributing](#contributing)
 - [License](#license)
 
 ## Overview
 
-Steamfolio is a personal profile landing page inspired by the Steam UI. It fetches GitHub data, displays stats and badges, and optionally consumes a blog RSS feed to show recent articles. The project is built with React, Vite, and styled-components, and is intended to be simple to fork and customize.
+Steamfolio is a personal profile landing page inspired by the Steam profile UI. It renders a Steam-like profile (avatar with animated border, level, featured badge, badges, sidebar stats) and fills the dynamic parts with live data from the GitHub API and a blog RSS feed. It is built with React, Vite, TypeScript, and styled-components, and is intended as a template: fork it, change the constants in `src/App.tsx`, and it becomes your profile.
 
 ## Demo
 
@@ -62,56 +52,58 @@ Steamfolio is a personal profile landing page inspired by the Steam UI. It fetch
 
 ## Features
 
-- GitHub profile and repository stats.
-- Visual badges and a Steam-like layout.
-- Optional RSS feed integration for blog posts ("Latest Articles" section).
-- Skeleton loading placeholders while GitHub data is being fetched, keeping the static profile content visible.
-- Easily configurable profile data and assets.
+- Steam-like profile layout: avatar with border frame, nickname, location with country flag, bio, level (computed from the birth year), and a featured badge with title and XP.
+- Live GitHub stats in the sidebar: public repositories, total stars, following, and followers.
+- Badges row: technology badges, a years-of-experience badge (computed from the year you started), and a contribution badge whose tier (1, 5, 10, 25, 50, 100, 250, 500, 1000+) is selected from your total GitHub contributions, using the official Steam game-collector badge artwork.
+- Skeleton loading: while GitHub data is being fetched, the static profile content stays visible and only the dynamic fields (nickname, location, bio, sidebar counters, contribution badge) show shimmer placeholders, which are replaced by the real content as soon as it arrives.
+- "Latest Articles" section fed by a blog RSS feed, with a static fallback list if the feed cannot be loaded.
+- Seasonal avatar borders and backgrounds included in `public/` (summer, winter, Halloween, and more), switchable by changing two constants.
+- Toast notifications with Sonner.
 
 ## Tech stack
 
-- React
+- React 19
 - TypeScript
 - Vite
-- styled-components
+- styled-components (single `SteamDetails` root with nested styles)
+- Axios for GitHub API requests
+- Sonner for toasts
 - Bun (optional), npm, or Yarn for package management
 
 ## Project structure
 
 ```
 src/
-├── App.tsx                # Main application logic and data fetching
-├── steamDetails.tsx       # Layout component for the Steam-like UI
-├── utils/
-│   └── getLevelByGPQ.ts   # Helper to render a badge based on commit count
-└── styles/                # Global styles and component styling
+├── App.tsx                  # Profile content, GitHub/RSS data fetching, skeleton states
+├── steamDetails.tsx         # SteamDetails styled root: layout, badges, skeleton shimmer
+├── index.css                # Theme variables, font import, scrollbar
+├── main.tsx                 # React entry point
+└── utils/
+    └── getLevelByGPQ.tsx    # Contribution badge tier by total contributions
+public/                      # Avatar, borders, backgrounds, technology badge icons
+.github/workflows/
+└── bun-update.yaml          # Scheduled dependency updates
 ```
 
 ## API integrations
 
 ### GitHub API
 
-The app uses the GitHub REST API to read profile data, repositories, and commit totals. Requests are authenticated using a personal access token (PAT) to increase rate limits.
+The app uses the GitHub REST API to read the profile, the public repositories, and the total number of contributions:
 
-Endpoints in use:
+- `GET https://api.github.com/users/{username}` — name, location, bio, public repositories, followers, following.
+- `GET https://api.github.com/users/{username}/repos?type=public&per_page=100&page={n}` — paginated through **all** public repositories, so the total stars and the most-used language are computed over the full account, not just the first page.
+- `GET https://api.github.com/search/commits?q=author:{username} is:merge` — total contributions, used to pick the contribution badge tier.
 
-- `GET https://api.github.com/users/{username}`
-- `GET https://api.github.com/users/{username}/repos?sort=updated`
-- `GET https://api.github.com/search/commits?q=author:{username} is:merge`
-
-Required header:
-
-```
-Authorization: Bearer <token>
-```
+Authentication is optional. If `VITE_GITHUB_API_KEY` is set, requests send `Authorization: Bearer <token>` to raise the rate limit; if it is not set, no Authorization header is sent and the public rate limit applies.
 
 ### RSS feed
 
-The "Latest Articles on my Blog (PT-BR)" section fetches an RSS feed and parses it in the browser with `DOMParser`, showing the 5 most recent articles. The default feed is the author's blog RSS at `https://yagasaki.vercel.app/rss.xml` (generated by the [website-yagasaki](https://github.com/Yagasaki7K/website-yagasaki) blog, with `Access-Control-Allow-Origin: *`, so it can be consumed cross-origin). To use your own blog, replace the URL inside the `fetchArticles` function in `src/App.tsx` with your feed — it just needs to be a standard RSS 2.0 feed with `<item>`, `<title>`, `<link>` and `<pubDate>`, served with CORS enabled. If the feed cannot be loaded, the section falls back to a static list of articles defined in `src/App.tsx`, so it never renders empty. No scheduled workflow is needed: the feed is fetched live on every page load.
+The "Latest Articles on my Blog (PT-BR)" section fetches an RSS feed and parses it in the browser with `DOMParser`, showing the 5 most recent articles. The default feed is the author's blog RSS at `https://yagasaki.vercel.app/rss.xml` (generated by the [website-yagasaki](https://github.com/Yagasaki7K/website-yagasaki) blog, served with `Access-Control-Allow-Origin: *`, so it can be consumed cross-origin). To use your own blog, replace the URL inside the `fetchArticles` function in `src/App.tsx` with your feed — it just needs to be a standard RSS 2.0 feed with `<item>`, `<title>`, `<link>`, and `<pubDate>`, served with CORS enabled. If the feed cannot be loaded, the section falls back to a static list of articles defined in `src/App.tsx`, so it never renders empty. No scheduled workflow is needed: the feed is fetched live on every page load.
 
 ## Configuration
 
-Create a `.env` file in the project root:
+Optionally create a `.env` file in the project root (see `.env.example`):
 
 ```
 VITE_GITHUB_API_KEY=your_github_token
@@ -119,8 +111,8 @@ VITE_GITHUB_API_KEY=your_github_token
 
 Notes:
 
-- The token only needs read access.
-- If you do not provide a token, the API may rate-limit you quickly, especially during development.
+- The token only needs read access to public data.
+- Without a token, the GitHub API rate limit is much lower, which can matter during development since the app paginates through all repositories.
 
 ## Getting started
 
@@ -131,21 +123,6 @@ Notes:
 
 ### Install and run
 
-Using npm:
-
-```
-npm install
-npm run dev
-```
-
-Using Yarn:
-
-```
-yarn
-
-yarn dev
-```
-
 Using Bun:
 
 ```
@@ -153,27 +130,43 @@ bun install
 bun run dev
 ```
 
-The Vite dev server will run on `http://localhost:5173` by default.
+Using npm:
+
+```
+npm install
+npm run dev
+```
+
+The Vite dev server runs on `http://localhost:5173` by default.
 
 ## Available scripts
 
 - `dev`: start the Vite development server
 - `preview`: preview a production build
 - `lint`: run ESLint
-- `vercel`: run `tsc` and `vite build`
+- `vercel`: run `tsc` and `vite build` (production build)
 - `clean`: remove `node_modules` and reinstall dependencies with Bun
 
 ## Customization guide
 
-Most of the content is configured in `src/App.tsx`. Typical updates:
+Most of the content is configured with constants at the top of the `App` component in `src/App.tsx`:
 
 - `userGitHub`: GitHub username used for API calls and links.
-- `subnick`, `infoSubTitle`, `badgeTitle`, `badgeEXP`: text labels shown in the UI.
-- `avatarBorder`, `fixedAvatar`, `badgeIcon`, `awardIconLink`, `perfilIconLink`: image and link assets.
-- `flag`, `birthday`, `sinceExperience`: used for badges and profile info.
-- RSS feed URL: replace the URL inside the `fetchArticles` function to point to your blog.
+- `subnick`, `infoSubTitle`: text labels shown under the nickname and bio.
+- `avatarBorder`, `fixedAvatar`: avatar image and border frame (seasonal alternatives are commented next to them, assets in `public/`).
+- `flag`: country code for the location flag icon.
+- `birthday`: birth year, used to compute the profile level.
+- `sinceExperience`: year you started as a developer, used for the years-of-experience badge.
+- `badgeTitle`, `badgeEXP`, `badgeIcon`: featured badge next to the level.
+- `twitterLink`, `awardIconLink`, `perfilIconLink`: header buttons.
+- Technology badges and the "Top Repositories" list are plain JSX in `src/App.tsx` — edit the icons in `public/` and the links directly.
+- RSS feed URL: replace the URL inside `fetchArticles` to point to your blog, and update the static fallback list below it.
 
-When adjusting assets, verify that images are available and meet your desired size and format.
+The color theme lives in CSS variables in `src/index.css` (`--theme`, `--transparent`, `--white`, `--gray`, and others), and the background image is set in `src/steamDetails.tsx`.
+
+## Dependency updates
+
+The `.github/workflows/bun-update.yaml` workflow runs daily at 12:00 UTC (and can be triggered manually from the Actions tab). It calls the reusable update workflow from [script-update](https://github.com/Yagasaki7K/script-update), which updates the Bun dependencies and commits the result. If you fork this template, either keep that workflow pointing to your own update routine or remove it.
 
 ## Contributing
 
@@ -182,185 +175,12 @@ When adjusting assets, verify that images are available and meet your desired si
     ```
     git checkout -b feature/my-change
     ```
-3. Make your updates and ensure the project builds and lint passes.
-4. Commit your work with a clear message:
-    ```
-    git commit -m "Describe your change"
-    ```
+3. Make your updates and ensure the project builds (`bun run vercel`) and lint passes.
+4. Commit your work with a clear message.
 5. Push your branch and open a pull request.
 
-When opening a pull request, include:
-
-- A summary of what changed.
-- Screenshots for visual updates.
-- Any relevant testing details.
+When opening a pull request, include a summary of what changed, screenshots for visual updates, and any relevant testing details.
 
 ## License
 
 MIT. See `LICENCE`.
-
----
-
-# Português do Brasil
-
-## Sumário
-
-- [Visão geral](#visao-geral)
-- [Demo](#demo-1)
-- [Funcionalidades](#funcionalidades)
-- [Stack tecnológica](#stack-tecnologica)
-- [Estrutura do projeto](#estrutura-do-projeto)
-- [Integrações de API](#integracoes-de-api)
-- [Configuração](#configuracao)
-- [Como rodar](#como-rodar)
-- [Scripts disponíveis](#scripts-disponiveis)
-- [Guia de personalização](#guia-de-personalizacao)
-- [Como contribuir](#como-contribuir)
-- [Licença](#licenca)
-
-## Visão geral
-
-Steamfolio é uma landing page de perfil pessoal inspirada na interface da Steam. Ela busca dados do GitHub, exibe estatisticas e badges, e opcionalmente consome um feed RSS para mostrar artigos recentes. O projeto usa React, Vite e styled-components e foi pensado para ser facil de clonar e personalizar.
-
-## Demo
-
-- https://steamfolio.vercel.app/
-
-## Funcionalidades
-
-- Estatisticas de perfil e repositórios do GitHub.
-- Badges visuais e layout no estilo Steam.
-- Integração opcional com RSS para posts do blog (seção "Latest Articles").
-- Skeleton loading enquanto os dados do GitHub carregam, mantendo o conteúdo estático do perfil visível.
-- Dados de perfil e assets configuráveis.
-
-## Stack tecnológica
-
-- React
-- TypeScript
-- Vite
-- styled-components
-- Bun (opcional), npm ou Yarn para gerenciamento de pacotes
-
-## Estrutura do projeto
-
-```
-src/
-├── App.tsx                # Logica principal e chamadas de API
-├── steamDetails.tsx       # Layout principal da interface
-├── utils/
-│   └── getLevelByGPQ.ts   # Helper para renderizar badge por commits
-└── styles/                # Estilos globais e componentes
-```
-
-## Integrações de API
-
-### GitHub API
-
-A aplicação usa a API REST do GitHub para dados de perfil, repositórios e total de commits. As requisições sao autenticadas com um token pessoal (PAT) para aumentar o limite de requisições.
-
-Endpoints usados:
-
-- `GET https://api.github.com/users/{username}`
-- `GET https://api.github.com/users/{username}/repos?sort=updated`
-- `GET https://api.github.com/search/commits?q=author:{username} is:merge`
-
-Header obrigatorio:
-
-```
-Authorization: Bearer <token>
-```
-
-### RSS feed
-
-A seção "Latest Articles on my Blog (PT-BR)" busca um feed RSS e faz o parse no navegador com `DOMParser`, exibindo os 5 artigos mais recentes. O feed padrão é o RSS do blog do autor em `https://yagasaki.vercel.app/rss.xml` (gerado pelo blog [website-yagasaki](https://github.com/Yagasaki7K/website-yagasaki), com `Access-Control-Allow-Origin: *`, podendo ser consumido de outra origem). Para usar o seu blog, substitua a URL dentro da função `fetchArticles` em `src/App.tsx` pelo seu feed — basta ser um RSS 2.0 padrão com `<item>`, `<title>`, `<link>` e `<pubDate>`, servido com CORS liberado. Se o feed não carregar, a seção usa uma lista estática de artigos definida em `src/App.tsx`, então nunca fica vazia. Não é necessário workflow agendado: o feed é buscado ao vivo a cada carregamento da página.
-
-## Configuração
-
-Crie um arquivo `.env` na raiz do projeto:
-
-```
-VITE_GITHUB_API_KEY=seu_github_token
-```
-
-Observacoes:
-
-- O token precisa apenas de acesso de leitura.
-- Sem token, a API pode limitar requisições rapidamente durante o desenvolvimento.
-
-## Como rodar
-
-### Pré-requisitos
-
-- Node.js 18+ ou Bun
-- Git
-
-### Instalar e executar
-
-Usando npm:
-
-```
-npm install
-npm run dev
-```
-
-Usando Yarn:
-
-```
-yarn
-
-yarn dev
-```
-
-Usando Bun:
-
-```
-bun install
-bun run dev
-```
-
-O servidor do Vite roda em `http://localhost:5173` por padrão.
-
-## Scripts disponíveis
-
-- `dev`: inicia o servidor de desenvolvimento do Vite
-- `preview`: visualiza o build de produção
-- `lint`: executa o ESLint
-- `vercel`: roda `tsc` e `vite build`
-- `clean`: remove `node_modules` e reinstala dependências com Bun
-
-## Guia de personalização
-
-A maior parte do conteúdo fica em `src/App.tsx`. Mudanças comuns:
-
-- `userGitHub`: usuário do GitHub usado nas chamadas e links.
-- `subnick`, `infoSubTitle`, `badgeTitle`, `badgeEXP`: textos exibidos na interface.
-- `avatarBorder`, `fixedAvatar`, `badgeIcon`, `awardIconLink`, `perfilIconLink`: imagens e links.
-- `flag`, `birthday`, `sinceExperience`: usados para badges e informacoes do perfil.
-- URL do RSS: altere dentro da funcao `fetchArticles` para o seu blog.
-
-Ao trocar assets, confirme se as imagens estao acessiveis e com o tamanho adequado.
-
-## Como contribuir
-
-1. Faca um fork do repositório.
-2. Crie uma branch para sua alteração:
-    ```
-    git checkout -b feature/minha-mudanca
-    ```
-3. Faça as alterações e garanta que o projeto compila e o lint passa.
-4. Commit suas mudanças:
-    ```
-    git commit -m "Descreva sua alteracao"
-    ```
-5. Envie sua branch e abra um pull request.
-
-Ao abrir o pull request, inclua:
-
-- Um resumo do que mudou.
-- Screenshots para mudanças visuais.
-- Informações de testes relevantes.
-
-## Licença
-
-MIT. Veja `LICENCE`.
