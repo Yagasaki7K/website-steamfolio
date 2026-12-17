@@ -245,10 +245,10 @@ const SteamDetails = styled.div`
 
     .body {
         width: 61rem;
-        height: 45rem;
         margin: 0 auto;
         display: flex;
         flex-direction: row;
+        align-items: stretch;
         content: "";
         background: var(--transparent);
         color: var(--white);
@@ -300,6 +300,7 @@ const SteamDetails = styled.div`
 
                     span {
                         margin: 0.65rem 0;
+                        overflow-wrap: break-word;
 
                         a {
                             color: var(--white);
@@ -363,7 +364,6 @@ const SteamDetails = styled.div`
 
         .sidebar {
             width: 40%;
-            height: 43.6rem;
             background-color: rgba(0, 0, 0, 0.4);
             backdrop-filter: blur(20px);
             padding: 1rem;
