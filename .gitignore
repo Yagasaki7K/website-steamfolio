@@ -23,3 +23,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Windows "Mark of the Web" (Zone.Identifier)
+*:Zone.Identifier
+**:Zone.Identifier
+Zone.Identifier
