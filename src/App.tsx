@@ -133,7 +133,7 @@ const fetchData = async (
 function App() {
     const [userInfo, setUserInfo] = useState<UserGitHub | undefined>();
     const [userRepos, setUserRepos] = useState<UserRepos | undefined>();
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const githubApiKey = import.meta.env.VITE_GITHUB_API_KEY || "";
@@ -147,7 +147,7 @@ function App() {
     useEffect(() => {
         const fetchArticles = async () => {
             try {
-                const response = await fetch("https://yagasaki.vercel.app/api/rss"); // Substitua pela URL real
+                const response = await fetch("https://yagasaki.vercel.app/rss.xml"); // Substitua pela URL real
                 const xmlData = await response.text();
 
                 // Usando DOMParser para analisar o XML no navegador
@@ -173,8 +173,8 @@ function App() {
                 // Ordena os artigos por data (mais recente primeiro)
                 fetchedArticles.sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
 
-                // Seleciona os quatro artigos mais recentes
-                setArticles(fetchedArticles.slice(0, 4));
+                // Seleciona os cinco artigos mais recentes
+                setArticles(fetchedArticles.slice(0, 5));
             } catch (error) {
                 console.error("Erro ao processar o arquivo XML:", error);
             }
@@ -226,9 +226,7 @@ function App() {
 
     console.log(userRepos, userInfo);
 
-    return loading ? (
-        <p>Loading ...</p>
-    ) : (
+    return (
         <SteamDetails>
             <div className="background"></div>
 
@@ -240,17 +238,18 @@ function App() {
                     </div>
 
                     <div className="nickname">
-                        <h2>{nickname}</h2>
+                        <h2>{loading || !nickname ? <span className="skeleton skeleton-nickname" aria-hidden="true" /> : nickname}</h2>
 
                         <div className="subnick">
                             <p>{subnick}</p>
                             <p className="city">
-                                <img src={"https://community.cloudflare.steamstatic.com/public/images/countryflags/" + flag + ".gif"} /> {location}
+                                <img src={"https://community.cloudflare.steamstatic.com/public/images/countryflags/" + flag + ".gif"} />{" "}
+                                {loading || !location ? <span className="skeleton skeleton-location" aria-hidden="true" /> : location}
                             </p>
                         </div>
 
                         <div className="info">
-                            <p>{infoTitle}</p>
+                            <p>{loading || !infoTitle ? <span className="skeleton skeleton-bio" aria-hidden="true" /> : infoTitle}</p>
                             <i>{infoSubTitle}</i>
                             <a href={githubLink}>View more info</a>
                         </div>
@@ -406,20 +405,20 @@ function App() {
                                 title="Years of Experience"
                             />
 
-                            {getLevelByGPQ(userRepos?.totalCommits)}
+                            {loading || userRepos?.totalCommits === undefined ? <span className="skeleton skeleton-badge" aria-hidden="true" /> : getLevelByGPQ(userRepos.totalCommits)}
                         </div>
 
                         <a href={githubLink} target="_blank" rel="noreferrer">
-                            Public Repositories <span>{userInfo?.public_repos}</span>
+                            Public Repositories <span>{loading || userInfo?.public_repos === undefined ? <span className="skeleton skeleton-count" aria-hidden="true" /> : userInfo?.public_repos}</span>
                         </a>
                         <a href={githubLink} target="_blank" rel="noreferrer">
-                            Total Stars <span>{userRepos?.totalStars}</span>
+                            Total Stars <span>{loading || userRepos?.totalStars === undefined ? <span className="skeleton skeleton-count" aria-hidden="true" /> : userRepos?.totalStars}</span>
                         </a>
                         <a href={githubLink} target="_blank" rel="noreferrer">
-                            Following <span>{userInfo?.following}</span>
+                            Following <span>{loading || userInfo?.following === undefined ? <span className="skeleton skeleton-count" aria-hidden="true" /> : userInfo?.following}</span>
                         </a>
                         <a href={githubLink} target="_blank" rel="noreferrer">
-                            Followers <span>{userInfo?.followers}</span>
+                            Followers <span>{loading || userInfo?.followers === undefined ? <span className="skeleton skeleton-count" aria-hidden="true" /> : userInfo?.followers}</span>
                         </a>
 
                         <h2 className="title">Top Repositories</h2>

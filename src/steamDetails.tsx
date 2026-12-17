@@ -1,6 +1,51 @@
 import styled from "styled-components";
 
 const SteamDetails = styled.div`
+    .skeleton {
+        display: inline-block;
+        border-radius: 4px;
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.08) 25%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0.08) 75%);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.4s ease-in-out infinite;
+        vertical-align: middle;
+    }
+
+    @keyframes skeleton-shimmer {
+        0% {
+            background-position: 200% 0;
+        }
+        100% {
+            background-position: -200% 0;
+        }
+    }
+
+    .skeleton-nickname {
+        width: 14rem;
+        height: 2rem;
+    }
+
+    .skeleton-location {
+        width: 8rem;
+        height: 0.9rem;
+    }
+
+    .skeleton-bio {
+        width: 16rem;
+        max-width: 100%;
+        height: 1.1rem;
+    }
+
+    .skeleton-count {
+        width: 3rem;
+        height: 1.6rem;
+    }
+
+    .skeleton-badge {
+        width: 3.5rem;
+        height: 3.5rem;
+        margin-right: 1rem;
+    }
+
     .background {
         width: 100%;
         height: 100vh;
@@ -269,13 +314,16 @@ const SteamDetails = styled.div`
                     }
 
                     .badges {
-                        padding: 1rem 0rem;
+                        padding: 1rem 0.5rem;
                         background: var(--transparent-hard);
                         border-radius: 7px;
                         display: flex;
+                        flex-wrap: wrap;
+                        align-items: center;
 
                         img {
                             width: 4rem;
+                            height: 4rem;
                             margin: 0.2rem 0.5rem;
                             border: 1px solid var(--gray);
                             transition: 1s;
@@ -293,7 +341,7 @@ const SteamDetails = styled.div`
                             display: flex;
                             justify-content: center;
                             align-items: center;
-                            margin-top: 0.2rem;
+                            margin: 0.2rem 0.5rem;
                             transition: 1s;
                             background: var(--transparent);
                             backdrop-filter: blur(20px);
@@ -357,6 +405,10 @@ const SteamDetails = styled.div`
                 }
 
                 .badges {
+                    display: flex;
+                    align-items: center;
+                    flex-wrap: wrap;
+
                     img {
                         width: 3.5rem;
                         height: 3.5rem;
@@ -366,8 +418,8 @@ const SteamDetails = styled.div`
                     }
 
                     .level {
-                        width: 4rem;
-                        height: 4rem;
+                        width: 3.5rem;
+                        height: 3.5rem;
                     }
                 }
             }
