@@ -314,17 +314,18 @@ const SteamDetails = styled.div`
                     }
 
                     .badges {
-                        padding: 1rem 0.5rem;
+                        padding: 1rem;
                         background: var(--transparent-hard);
                         border-radius: 7px;
-                        display: flex;
-                        flex-wrap: wrap;
-                        align-items: center;
+                        display: grid;
+                        grid-template-columns: repeat(auto-fill, 4rem);
+                        gap: 0.75rem;
+                        justify-content: space-between;
 
                         img {
                             width: 4rem;
                             height: 4rem;
-                            margin: 0.2rem 0.5rem;
+                            margin: 0;
                             border: 1px solid var(--gray);
                             transition: 1s;
                             object-fit: cover;
@@ -341,7 +342,7 @@ const SteamDetails = styled.div`
                             display: flex;
                             justify-content: center;
                             align-items: center;
-                            margin: 0.2rem 0.5rem;
+                            margin: 0;
                             transition: 1s;
                             background: var(--transparent);
                             backdrop-filter: blur(20px);
