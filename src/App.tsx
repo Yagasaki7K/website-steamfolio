@@ -77,10 +77,26 @@ const fetchData = async (
     }, 4000);
     // Only send the Authorization header when a token is configured:
     // an empty/invalid Bearer token makes the GitHub API return 401.
-    const headers = github_api_key ? { Authorization: `Bearer ${github_api_key}` } : {};
+    const headers: Record<string, string> = github_api_key ? { Authorization: `Bearer ${github_api_key}` } : {};
+
+    // If the configured token is invalid/expired, the GitHub API returns 401.
+    // Retry once without authentication (public data, lower rate limit)
+    // instead of leaving the profile without data.
+    const getGitHub = async <T,>(url: string, config: { headers?: Record<string, string>; params?: Record<string, unknown> } = {}) => {
+        try {
+            return await axios.get<T>(url, config);
+        } catch (error) {
+            if (axios.isAxiosError(error) && error.response?.status === 401 && config.headers?.Authorization) {
+                toast.warning("The GitHub token was rejected (401). Loading public data without authentication.", { id: "github-401" });
+                const { Authorization: _rejected, ...publicHeaders } = config.headers;
+                return axios.get<T>(url, { ...config, headers: publicHeaders });
+            }
+            throw error;
+        }
+    };
     try {
         // Fetch user information
-        const userResponse = await axios.get<UserGitHub>("https://api.github.com/users/" + userGitHub, {
+        const userResponse = await getGitHub<UserGitHub>("https://api.github.com/users/" + userGitHub, {
             headers,
         });
         setUserInfo(userResponse.data);
@@ -91,7 +107,7 @@ const fetchData = async (
         // total stars / language stats came out wrong)
         const repos: Repo[] = [];
         for (let page = 1; ; page++) {
-            const reposResponse = await axios.get<Repo[]>("https://api.github.com/users/" + userGitHub + "/repos?sort=updated", {
+            const reposResponse = await getGitHub<Repo[]>("https://api.github.com/users/" + userGitHub + "/repos?sort=updated", {
                 headers,
                 params: { type: "public", per_page: 100, page },
             });
@@ -100,7 +116,7 @@ const fetchData = async (
         }
 
         // Fetch commits of all repositories of the user
-        const commitsResponse = await axios.get(`https://api.github.com/search/commits?q=${encodeURIComponent(`author:${userGitHub} is:merge`)}`, {
+        const commitsResponse = await getGitHub<{ total_count: number }>(`https://api.github.com/search/commits?q=${encodeURIComponent(`author:${userGitHub} is:merge`)}`, {
             headers: {
                 ...headers,
                 Accept: "application/vnd.github.cloak-preview",
