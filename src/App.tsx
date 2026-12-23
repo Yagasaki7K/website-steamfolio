@@ -173,9 +173,12 @@ function App() {
 
     // Seasonal theme: dominant color drives --theme (scrollbar and accents)
     // and --background, switching by period and by day/night local time.
+    const [theme, setTheme] = useState(getActiveTheme);
+
     useEffect(() => {
         const apply = () => {
             const active = getActiveTheme();
+            setTheme(active);
             document.documentElement.style.setProperty("--theme", active.theme);
             document.documentElement.style.setProperty("--background", active.backgroundColor);
             document.documentElement.style.setProperty("--transparent", active.panel);
@@ -238,7 +241,6 @@ function App() {
 
     const subnick = 'Anderson "Yagasaki" Marlon';
 
-    const theme = getActiveTheme();
     const avatarBorder = theme.avatarBorder;
 
     const flag = "br";
@@ -272,7 +274,22 @@ function App() {
 
     return (
         <SteamDetails>
-            <div className="background" style={{ backgroundImage: theme.background }}></div>
+            <div className="background" style={{ backgroundImage: theme.background }}>
+                {theme.backgroundVideo && (
+                    <video
+                        key={theme.backgroundVideo.webm}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        poster={theme.backgroundVideo.poster}
+                        aria-hidden="true"
+                    >
+                        <source src={theme.backgroundVideo.webm} type="video/webm" />
+                        <source src={theme.backgroundVideo.mp4} type="video/mp4" />
+                    </video>
+                )}
+            </div>
 
             <div className="content">
                 <div className="header">

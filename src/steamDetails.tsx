@@ -55,6 +55,15 @@ const SteamDetails = styled.div`
         background-repeat: no-repeat;
         content: "";
         z-index: -1;
+        overflow: hidden;
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
     }
 
     .content {

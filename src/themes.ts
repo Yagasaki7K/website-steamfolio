@@ -14,6 +14,8 @@
 
 export interface ThemeVariant {
     background: string;
+    /** Animated profile background (Steam CDN video), when the theme has one. */
+    backgroundVideo?: { webm: string; mp4: string; poster: string };
     avatar: string;
     avatarBorder: string;
     /** Dominant color: feeds `--theme` (scrollbar and accents). */
@@ -38,13 +40,19 @@ const DEFAULT_AVATAR =
 // Frosty Friends (Steam Winter Sale 2026, appid 5612210).
 // Night: indigo #1b1f3f, magenta #be6dc0/#853d79, plum #6d4676/#4c2c5d.
 // Day: the same bundle in daylight, pink-lavender sky over pale snow.
-// Backgrounds are the bundle profile-background assets from the Steam CDN
-// (day 96ec0795..., night 0b1187e7...), under a light theme gradient.
+// Backgrounds are the bundle animated profile-background videos from the
+// Steam CDN (day Snow Much Fun, night Frosty Friends), with the still
+// artwork as poster/fallback under a light theme gradient.
 const frostyFriends: SeasonalTheme = {
     name: "Frosty Friends",
     day: {
         background:
             "linear-gradient(180deg, rgba(210, 135, 202, 0.25), rgba(122, 116, 182, 0.45)), url(https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/96ec0795b99e37f66fa9438b653d398e2d59b7a8.jpg)",
+        backgroundVideo: {
+            webm: "https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/698a284aa6e184fc45e740e5b24ba6592c1027c3.webm",
+            mp4: "https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/a2ee614c56635671e92a0129647591c1b3f7b3cb.mp4",
+            poster: "https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/96ec0795b99e37f66fa9438b653d398e2d59b7a8.jpg",
+        },
         avatar: "https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/7436343e4c9adeb7c1348a31d86b3172157ae34b.gif",
         avatarBorder:
             "https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/070f50bb0b343ff7835f02fedc1781d8a478330c.png",
@@ -57,6 +65,11 @@ const frostyFriends: SeasonalTheme = {
     night: {
         background:
             "linear-gradient(180deg, rgba(27, 31, 63, 0.2), rgba(76, 44, 93, 0.55)), url(https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/0b1187e7cf4bf451584458ee322adb0c55070f7b.jpg)",
+        backgroundVideo: {
+            webm: "https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/4e5d74b8a2aa49998d04c59d2ec912ee9c108425.webm",
+            mp4: "https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/09d9e8e3287d191b32c7df5e54bb42aedad69b6c.mp4",
+            poster: "https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/0b1187e7cf4bf451584458ee322adb0c55070f7b.jpg",
+        },
         avatar: "https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/ff767d15a87e29bb2dbcbe18300c801e475ce326.gif",
         avatarBorder:
             "https://shared.fastly.steamstatic.com/community_assets/images/items/5612210/db50cca1b8d5a25b5f6e033c358d5c27625607ff.png",
