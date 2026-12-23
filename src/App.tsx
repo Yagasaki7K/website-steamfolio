@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import SteamDetails from "./steamDetails";
 import { getLevelByGPQ } from "./utils/getLevelByGPQ";
+import { getActiveTheme } from "./themes";
 import axios from "axios";
 import { toast } from "sonner";
 
@@ -170,6 +171,19 @@ function App() {
     const [userRepos, setUserRepos] = useState<UserRepos | undefined>();
     const [loading, setLoading] = useState(true);
 
+    // Seasonal theme: dominant color drives --theme (scrollbar and accents)
+    // and --background, switching by period and by day/night local time.
+    useEffect(() => {
+        const apply = () => {
+            const active = getActiveTheme();
+            document.documentElement.style.setProperty("--theme", active.theme);
+            document.documentElement.style.setProperty("--background", active.backgroundColor);
+        };
+        apply();
+        const timer = setInterval(apply, 60_000);
+        return () => clearInterval(timer);
+    }, []);
+
     useEffect(() => {
         const githubApiKey = import.meta.env.VITE_GITHUB_API_KEY || "";
         fetchData(setUserInfo, setUserRepos, githubApiKey, setLoading);
@@ -221,16 +235,8 @@ function App() {
 
     const subnick = 'Anderson "Yagasaki" Marlon';
 
-    // BlueLight
-    // const avatarBorder = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/570/c6a479fae8979bc9c1a02378e488e3ce06b52cb1.png";
-    // Cuttie
-    // const avatarBorder = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/2855140/4324f3a8e05e1c110fad71443d61c7ba82c4e474.png";
-    // Halloween
-    // const avatarBorder = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/2603600/ba1ce3d28ef75329afe4e784b1b6f9fe863cfae4.png";
-    // Fire
-    // const avatarBorder = "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/items/322330/beaee5e90d93bfafa5f5f55acb23abfd28ad180c.png";
-    // Summer
-    const avatarBorder = "https://shared.fastly.steamstatic.com/community_assets/images/items/4561430/bbeee526d6569be90b601d31c7177cc66f9d9fa0.png";
+    const theme = getActiveTheme();
+    const avatarBorder = theme.avatarBorder;
 
     const flag = "br";
 
@@ -253,8 +259,7 @@ function App() {
     // const awardIconLink = "/award_icon.svg";
     const perfilIconLink = "https://yagasaki.dev/about";
 
-    // const urlAvatar = "https://github.com/" + userGitHub + ".png";
-    const fixedAvatar = "https://avatars.fastly.steamstatic.com/cacaa5fc4f5ba79510ace77029a6fa1a1d7f561e_full.jpg";
+    const fixedAvatar = theme.avatar;
     const nickname = userInfo?.name;
     const location = userInfo?.location;
     const infoTitle = userInfo?.bio;
@@ -264,7 +269,7 @@ function App() {
 
     return (
         <SteamDetails>
-            <div className="background"></div>
+            <div className="background" style={{ backgroundImage: theme.background }}></div>
 
             <div className="content">
                 <div className="header">

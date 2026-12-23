@@ -18,6 +18,7 @@
 
 html {
 	scroll-behavior: smooth;
+	scrollbar-color: var(--theme) var(--background);
 }
 
 body::-webkit-scrollbar {
