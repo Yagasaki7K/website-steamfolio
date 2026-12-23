@@ -518,7 +518,7 @@ function App() {
             </div>
             <div className="copyright">
                 <a href="https://github.com/Yagasaki7K" target="_blank" rel="noreferrer">
-                    © 2024 - {new Date().getFullYear()} Anderson "Yagasaki" Marlon{" "}
+                    © 2024 - 2026 - Steamfolio - Powered by Anderson "Yagasaki" Marlon - v1.2
                 </a>
             </div>
         </SteamDetails>

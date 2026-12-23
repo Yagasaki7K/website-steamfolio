@@ -448,7 +448,7 @@ const SteamDetails = styled.div`
             color: var(--white);
             font-family: "Motiva Sans", sans-serif;
             font-weight: 100;
-            font-size: 1rem;
+            font-size: 0.85rem;
             margin-bottom: 1rem;
         }
     }
