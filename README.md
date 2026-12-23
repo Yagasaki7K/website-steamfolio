@@ -57,7 +57,7 @@ Steamfolio is a personal profile landing page inspired by the Steam profile UI. 
 - Badges row: technology badges, a years-of-experience badge (computed from the year you started), and a contribution badge whose tier (1, 5, 10, 25, 50, 100, 250, 500, 1000+) is selected from your total GitHub contributions, using the official Steam game-collector badge artwork.
 - Skeleton loading: while GitHub data is being fetched, the static profile content stays visible and only the dynamic fields (nickname, location, bio, sidebar counters, contribution badge) show shimmer placeholders, which are replaced by the real content as soon as it arrives.
 - "Latest Articles" section fed by a blog RSS feed, with a static fallback list if the feed cannot be loaded.
-- Seasonal avatar borders and backgrounds included in `public/` (summer, winter, Halloween, and more), switchable by changing two constants.
+- Dynamic seasonal themes (`src/themes.ts`): the profile switches theme by itself through the year, following the Steam seasonal calendar, with no code change or redeploy when a period turns. December and January use the Frosty Friends winter theme with day (06:00-17:59) and night (18:00-05:59) variants by the visitor's local time, avatar, frame and colors served straight from the Steam CDN; February is Cuttie, March to May and September are the Japanese default, June to August is Summer, October is Halloween and November is Fire. Each theme's dominant color feeds the `--theme` CSS variable, so the scrollbar and every accent detail change together with the theme.
 - Toast notifications with Sonner.
 
 ## Tech stack
