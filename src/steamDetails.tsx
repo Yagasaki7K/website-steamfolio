@@ -363,7 +363,7 @@ const SteamDetails = styled.div`
 
         .sidebar {
             width: 40%;
-            background-color: rgba(0, 0, 0, 0.4);
+            background-color: var(--transparent);
             backdrop-filter: blur(20px);
             padding: 1rem;
 

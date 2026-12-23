@@ -178,6 +178,9 @@ function App() {
             const active = getActiveTheme();
             document.documentElement.style.setProperty("--theme", active.theme);
             document.documentElement.style.setProperty("--background", active.backgroundColor);
+            document.documentElement.style.setProperty("--transparent", active.panel);
+            document.documentElement.style.setProperty("--transparent-light", active.panelLight);
+            document.documentElement.style.setProperty("--transparent-hard", active.panelHard);
         };
         apply();
         const timer = setInterval(apply, 60_000);
