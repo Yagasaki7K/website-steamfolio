@@ -319,6 +319,10 @@ const SteamDetails = styled.div`
                         border-radius: 7px;
                         display: grid;
                         grid-template-columns: repeat(auto-fill, 3.5rem);
+                        grid-template-rows: repeat(2, 3.5rem);
+                        grid-auto-rows: 0;
+                        max-height: calc(2 * 3.5rem + 0.75rem + 2rem);
+                        overflow: hidden;
                         gap: 0.75rem;
                         justify-content: space-between;
 
